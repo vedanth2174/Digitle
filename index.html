@@ -1,40 +1,41 @@
 <!doctype html>
-<html lang="en" data-type="software">
+<html lang="en" data-type="software" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Crack a four-digit code in ten guesses.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="gaming">
-<meta name="theme-color" content="#141722">
+<meta name="theme-color" content="#efece5">
 <title>Digitle</title>
 <link rel="stylesheet" href="./style.css">
 <script defer src="./daily.js"></script>
 <script defer src="./game.js"></script>
+<script defer src="./vendor/supabase-2.120.0.js"></script>
 <script type="module" src="./account.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="bar" id="game-controls"><button id="account" type="button">Account</button><button id="help" type="button">How to play</button></header>
+<header class="bar" id="game-header" hidden>
+<button class="icon" id="help" type="button" aria-label="How to play">?</button>
+<h1>Digitle</h1>
+<div class="tools">
+<button class="icon" id="show-stats" type="button" aria-label="Statistics">▥</button>
+<button class="icon" id="settings" type="button" aria-label="Settings">⚙</button>
+</div>
+</header>
 <main id="content" tabindex="-1" data-enter>
 <section id="welcome" aria-labelledby="welcome-title">
+<div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 <h1 id="welcome-title">Digitle</h1>
-<p class="intro">One four-digit puzzle a day. Ten tries to solve it.</p>
-<div class="instructions" id="instructions">
-<h2>How to play</h2>
-<p>Enter a four-digit guess with your keyboard or the on-screen keypad. Use four different digits in every guess. The secret code also uses four different digits. Both must start with 1–9.</p>
-<dl>
-<dt>Correct</dt><dd>Digits that appear in the code, including those in the right spot.</dd>
-<dt>In place</dt><dd>Digits in the right spot.</dd>
-</dl>
-<p>If the code is <strong>1234</strong> and you guess <strong>1425</strong>, you get <strong>3 correct</strong> and <strong>1 in place</strong>.</p>
-</div>
-<button id="start" type="button">Play today’s puzzle</button>
+<p class="welcome-copy">One four-digit code.<br>Ten guesses to crack it.</p>
+<button id="play-today" type="button">Play</button>
+<button id="welcome-account" class="text-button" type="button">Sign in</button>
+<time id="welcome-date"></time>
 </section>
-<section id="game" aria-labelledby="game-title" hidden>
-<h1 id="game-title" tabindex="-1">Digitle</h1>
+<section id="game" aria-label="Daily puzzle" hidden>
 <p class="intro">Daily puzzle · <time id="puzzle-date"></time> UTC</p>
-<div class="stats" aria-label="Daily progress"><span id="daily-result"></span><span id="streak"></span><span id="best-streak"></span></div>
+
 <table class="board" aria-label="Guess results">
 <thead><tr><th scope="col">Guess</th><th scope="col">Correct</th><th scope="col">In place</th></tr></thead>
 <tbody id="board"></tbody>
@@ -45,12 +46,32 @@
 </section>
 </main>
 <dialog id="rules" aria-labelledby="rules-title">
-<div id="dialog-instructions"></div>
+<div class="instructions"><h2 id="rules-title">How to play</h2>
+<p>Enter a four-digit guess with your keyboard or the on-screen keypad. Use four different digits in every guess. The secret code also uses four different digits. Both must start with 1–9.</p>
+<dl>
+<dt>Correct</dt><dd>Digits that appear in the code, including those in the right spot.</dd>
+<dt>In place</dt><dd>Digits in the right spot.</dd>
+</dl>
+<p>If the code is <strong>1234</strong> and you guess <strong>1425</strong>, you get <strong>3 correct</strong> and <strong>1 in place</strong>.</p>
+</div>
+<form method="dialog"><button autofocus>Back to game</button></form>
+</dialog>
+<dialog id="stats-dialog" aria-labelledby="stats-title">
+<h2 id="stats-title">Statistics</h2>
+<p id="daily-result"></p>
+<div class="stats" aria-label="Daily progress"><span id="streak"></span><span id="best-streak"></span></div>
+<form method="dialog"><button autofocus>Back to game</button></form>
+</dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+<h2 id="settings-title">Settings</h2>
+<label class="theme-setting">Dark mode <input id="dark-mode" type="checkbox"></label>
+<p>Play as a guest, or sign in to sync your streak across devices.</p>
+<button id="account" type="button">Manage account</button>
 <form method="dialog"><button autofocus>Back to game</button></form>
 </dialog>
 <dialog id="account-dialog" aria-labelledby="account-title">
 <h2 id="account-title">Your account</h2>
-<p id="account-message" role="status">Accounts are awaiting database setup. Guest progress is saved on this browser.</p>
+<p id="account-message" role="status">Loading sign-in options… Your puzzle is available as a guest.</p>
 <form id="account-form" hidden>
 <label>Email <input name="email" type="email" autocomplete="email" required></label>
 <label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>

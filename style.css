@@ -124,3 +124,70 @@ button:focus-visible, a:focus-visible { outline-color: var(--accent); }
 #account-form input { width: 100%; min-height: 44px; padding: 8px; font: inherit; background: var(--key); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
 .account-actions { display: flex; gap: 8px; }
 #google { display: block; width: 100%; margin-top: 12px; }
+
+/* The puzzle stays central, with settings and stats in the header. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fff7ef;
+  --ink: #271f2a;
+  --muted: #665663;
+  --line: #a999a4;
+  --key: #efe0e6;
+}
+.bar { position: relative; max-width: none; height: 56px; align-items: center; padding: 4px max(8px, calc((100vw - 500px) / 2)); }
+.bar h1 { position: absolute; left: 50%; transform: translateX(-50%); font: 800 clamp(26px, 6vw, 36px) Georgia, serif; letter-spacing: -.035em; }
+.tools { display: flex; }
+.bar .icon { width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+main { width: min(100% - 20px, 360px); padding-top: 6px; }
+.board { --tile: clamp(25px, 4.45svh, 43px); border-spacing: 0 3px; }
+.board th:first-child { width: 57%; }
+.tile { border-width: 2px; border-radius: 3px; }
+.keyboard { gap: 5px; }
+.keyboard button { min-height: 43px; }
+#status { margin: 5px 0 8px; }
+.theme-setting { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 8px; }
+.theme-setting input { width: 20px; height: 20px; accent-color: #bd754f; }
+[data-theme="light"] button:hover { background: #e7cedb; }
+[data-theme="light"] .current .tile { border-color: #99512b; }
+@media (max-height: 650px) {
+  .board { border-spacing: 0 2px; }
+  main { padding-bottom: 6px; }
+}
+
+:root[data-theme="light"] {
+  --paper: #efece5;
+  --ink: #202823;
+  --muted: #555c52;
+  --line: #a6aaa0;
+  --key: #e0e1d8;
+}
+main:has(#welcome:not([hidden])) {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  width: min(100% - 36px, 430px);
+  padding: 24px 0;
+}
+#welcome { padding: 0; }
+.welcome-mark {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  gap: 4px;
+  width: max-content;
+  margin: 0 auto 15px;
+  padding: 8px;
+  border-radius: 9px;
+  background: #23372f;
+  transform: rotate(-7deg);
+}
+.welcome-mark span { width: 18px; height: 18px; border-radius: 3px; background: #c5d3bf; }
+.welcome-mark span:nth-child(2) { background: #f4bb98; }
+.welcome-mark span:nth-child(3) { background: #799889; }
+#welcome h1 { font: 800 clamp(47px, 11vw, 68px)/1 Georgia, serif; letter-spacing: -.06em; }
+.welcome-copy { font: 400 clamp(23px, 6vw, 33px)/1.2 Georgia, serif; margin: 14px 0 26px; }
+#play-today { display: block; width: min(200px, 100%); min-height: 49px; margin: auto; border-radius: 8px; background: #23372f; color: #fff; font-size: 17px; }
+#play-today:hover { background: #365347; }
+.text-button { background: transparent; text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
+#welcome-date { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; }
+[data-theme="light"] button:hover { background: #d3dbcf; }
+[data-theme="light"] .current .tile { border-color: #365347; }
