@@ -6,8 +6,6 @@ const board = document.querySelector("#board");
 const keyboard = document.querySelector("#keyboard");
 const status = document.querySelector("#status");
 const rules = document.querySelector("#rules");
-const welcome = document.querySelector("#welcome");
-const gameScreen = document.querySelector("#game");
 let accountId = null;
 let storageKey = "digitle.daily.guest";
 let history = readHistory();
@@ -123,6 +121,9 @@ function render() {
   const date = document.querySelector("#puzzle-date");
   date.dateTime = day;
   date.textContent = day;
+  const welcomeDate = document.querySelector("#welcome-date");
+  welcomeDate.dateTime = day;
+  welcomeDate.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeZone: "UTC" }).format(new Date(day));
   document.querySelector("#daily-result").textContent = result === "solved" ? "Solved today" : result === "missed" ? "Unsolved today" : "Today’s puzzle";
   document.querySelector("#streak").textContent = "Streak: " + totals.current;
   document.querySelector("#best-streak").textContent = "Best: " + totals.best;
@@ -167,27 +168,42 @@ function play(key) {
   render();
 }
 
-const helpContent = document.querySelector("#instructions").cloneNode(true);
-helpContent.removeAttribute("id");
-helpContent.querySelector("h2").id = "rules-title";
-document.querySelector("#dialog-instructions").append(helpContent);
-
-document.querySelector("#start").addEventListener("click", () => {
+const accountDialog = document.querySelector("#account-dialog");
+const settingsDialog = document.querySelector("#settings-dialog");
+const statsDialog = document.querySelector("#stats-dialog");
+const welcome = document.querySelector("#welcome");
+const gameScreen = document.querySelector("#game");
+document.querySelector("#play-today").addEventListener("click", () => {
+  refreshDay();
   welcome.hidden = true;
   gameScreen.hidden = false;
-  refreshDay();
-  document.querySelector("#game-title").focus();
+  document.querySelector("#game-header").hidden = false;
+  document.querySelector("#content").focus();
 });
-
-const accountDialog = document.querySelector("#account-dialog");
-document.querySelector("#account").addEventListener("click", () => accountDialog.showModal());
+document.querySelector("#welcome-account").addEventListener("click", () => accountDialog.showModal());
+const darkMode = document.querySelector("#dark-mode");
+try {
+  darkMode.checked = localStorage.getItem("digitle.theme") === "dark";
+} catch {}
+document.documentElement.dataset.theme = darkMode.checked ? "dark" : "light";
+darkMode.addEventListener("change", () => {
+  const theme = darkMode.checked ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("digitle.theme", theme); } catch {}
+});
+document.querySelector("#settings").addEventListener("click", () => settingsDialog.showModal());
+document.querySelector("#show-stats").addEventListener("click", () => statsDialog.showModal());
+document.querySelector("#account").addEventListener("click", () => {
+  settingsDialog.close();
+  accountDialog.showModal();
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshDay();
 });
 setInterval(refreshDay, 30_000);
 document.querySelector("#help").addEventListener("click", () => rules.showModal());
 document.addEventListener("keydown", event => {
-  if (gameScreen.hidden || rules.open || accountDialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (gameScreen.hidden || rules.open || accountDialog.open || settingsDialog.open || statsDialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === "Enter" && event.target instanceof HTMLButtonElement && event.target.matches(":focus-visible")) return;
   if (/^[0-9]$/.test(event.key) || event.key === "Backspace" || event.key === "Enter") {
     event.preventDefault();

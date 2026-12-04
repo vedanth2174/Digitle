@@ -14,7 +14,7 @@ if (supabaseUrl && supabasePublishableKey) {
 }
 
 async function connect() {
-  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const { createClient } = window.supabase;
   const client = createClient(supabaseUrl, supabasePublishableKey);
   let queue = Promise.resolve();
 
