@@ -191,3 +191,47 @@ main:has(#welcome:not([hidden])) {
 #welcome-date { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; }
 [data-theme="light"] button:hover { background: #d3dbcf; }
 [data-theme="light"] .current .tile { border-color: #365347; }
+
+#account-dialog {
+  border-top: 4px solid #7a9e89;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px #121a2260;
+}
+#account-dialog[open] { animation: account-in 220ms ease-out; }
+#account-dialog::backdrop { background: #171c27a6; }
+.account-mark {
+  display: grid;
+  grid-template-columns: repeat(2, 7px);
+  gap: 3px;
+  width: max-content;
+  padding: 6px;
+  margin-bottom: 9px;
+  border-radius: 6px;
+  background: #23372f;
+}
+.account-mark span { aspect-ratio: 1; border-radius: 1px; background: #c5d3bf; }
+.account-mark span:nth-child(2) { background: #f4bb98; }
+.account-mark span:nth-child(3) { background: #799889; }
+#google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  border: 1px solid #747775;
+  background: #fff;
+  color: #1f1f1f;
+  border-radius: 8px;
+}
+#google:hover { background: #f4f8ff; }
+#google img { flex: none; object-fit: contain; }
+.account-divider { display: flex; align-items: center; gap: 9px; font-size: 13px; margin: 12px 0; }
+.account-divider::before, .account-divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+#google[hidden] + .account-divider { display: none; }
+@keyframes account-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #account-dialog[open] { animation: none; }
+}
