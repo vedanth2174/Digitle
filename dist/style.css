@@ -15,15 +15,15 @@ button {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--key);
   color: inherit;
   font: 650 14px system-ui, sans-serif;
   cursor: pointer;
   transition: background .15s, transform .15s;
 }
-button:hover { background: #e6d4c6; transform: translateY(-1px); }
-button:active { transform: translateY(1px); }
+button:hover { background: #e6d4c6; }
+button:active { transform: scale(.98); }
 button:focus-visible, a:focus-visible { outline: 2px solid #99512b; outline-offset: 3px; }
 .skip { position: absolute; left: 12px; top: -100px; z-index: 1; background: var(--paper); padding: 10px; }
 .skip:focus { top: 8px; }
@@ -123,7 +123,6 @@ button:focus-visible, a:focus-visible { outline-color: var(--accent); }
 #account-form label { display: grid; gap: 4px; margin: 8px 0; text-align: left; }
 #account-form input { width: 100%; min-height: 44px; padding: 8px; font: inherit; background: var(--key); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
 .account-actions { display: flex; gap: 8px; }
-#google { display: block; width: 100%; margin-top: 12px; }
 
 /* The puzzle stays central, with settings and stats in the header. */
 :root[data-theme="light"] {
@@ -217,6 +216,8 @@ main:has(#welcome:not([hidden])) {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  width: 100%;
+  margin-top: 12px;
   min-height: 46px;
   border: 1px solid #747775;
   background: #fff;
@@ -235,3 +236,29 @@ main:has(#welcome:not([hidden])) {
 @media (prefers-reduced-motion: reduce) {
   #account-dialog[open] { animation: none; }
 }
+
+/* Shared button hierarchy */
+:root { --action: #c5d3bf; --action-ink: #23372f; }
+:root[data-theme="light"] { --action: #23372f; --action-ink: #fff; }
+#play-today, .keyboard .submit, .account-actions button[value="signin"] {
+  background: var(--action);
+  color: var(--action-ink);
+}
+#play-today:hover, .keyboard .submit:hover, .account-actions button[value="signin"]:hover {
+  background: var(--action);
+  filter: brightness(.93);
+}
+.keyboard button { font-weight: 600; }
+.account-actions { gap: 8px; margin-top: 12px; }
+.account-actions button { flex: 1; }
+.account-actions button[value="signup"], #account, #signout {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.account-actions button[value="signup"]:hover, #account:hover, #signout:hover { background: var(--key); }
+dialog form[method="dialog"] button, .text-button {
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+dialog form[method="dialog"] button:hover, .text-button:hover { background: var(--key); color: var(--ink); }
