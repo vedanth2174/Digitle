@@ -6,18 +6,20 @@
 <meta name="description" content="Crack a four-digit code in ten guesses.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="gaming">
-<meta name="theme-color" content="#fffaf5">
+<meta name="theme-color" content="#141722">
 <title>Digitle</title>
 <link rel="stylesheet" href="./style.css">
+<script defer src="./daily.js"></script>
 <script defer src="./game.js"></script>
+<script type="module" src="./account.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="bar" id="game-controls" hidden><button id="new" type="button">New puzzle</button><button id="help" type="button">How to play</button></header>
+<header class="bar" id="game-controls"><button id="account" type="button">Account</button><button id="help" type="button">How to play</button></header>
 <main id="content" tabindex="-1" data-enter>
 <section id="welcome" aria-labelledby="welcome-title">
 <h1 id="welcome-title">Digitle</h1>
-<p class="intro">Crack a four-digit code in ten tries.</p>
+<p class="intro">One four-digit puzzle a day. Ten tries to solve it.</p>
 <div class="instructions" id="instructions">
 <h2>How to play</h2>
 <p>Enter a four-digit guess with your keyboard or the on-screen keypad. Use four different digits in every guess. The secret code also uses four different digits. Both must start with 1–9.</p>
@@ -27,11 +29,12 @@
 </dl>
 <p>If the code is <strong>1234</strong> and you guess <strong>1425</strong>, you get <strong>3 correct</strong> and <strong>1 in place</strong>.</p>
 </div>
-<button id="start" type="button">Start game</button>
+<button id="start" type="button">Play today’s puzzle</button>
 </section>
 <section id="game" aria-labelledby="game-title" hidden>
 <h1 id="game-title" tabindex="-1">Digitle</h1>
-<p class="intro">Guess the four-digit code in ten tries.</p>
+<p class="intro">Daily puzzle · <time id="puzzle-date"></time> UTC</p>
+<div class="stats" aria-label="Daily progress"><span id="daily-result"></span><span id="streak"></span><span id="best-streak"></span></div>
 <table class="board" aria-label="Guess results">
 <thead><tr><th scope="col">Guess</th><th scope="col">Correct</th><th scope="col">In place</th></tr></thead>
 <tbody id="board"></tbody>
@@ -44,6 +47,18 @@
 <dialog id="rules" aria-labelledby="rules-title">
 <div id="dialog-instructions"></div>
 <form method="dialog"><button autofocus>Back to game</button></form>
+</dialog>
+<dialog id="account-dialog" aria-labelledby="account-title">
+<h2 id="account-title">Your account</h2>
+<p id="account-message" role="status">Accounts are awaiting database setup. Guest progress is saved on this browser.</p>
+<form id="account-form" hidden>
+<label>Email <input name="email" type="email" autocomplete="email" required></label>
+<label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+<div class="account-actions"><button type="submit" value="signin">Sign in</button><button type="submit" value="signup">Create account</button></div>
+</form>
+<button id="google" type="button" hidden>Continue with Google</button>
+<button id="signout" type="button" hidden>Sign out</button>
+<form method="dialog"><button>Close</button></form>
 </dialog>
 </body>
 </html>
