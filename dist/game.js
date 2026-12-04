@@ -8,7 +8,28 @@ const status = document.querySelector("#status");
 const rules = document.querySelector("#rules");
 const welcome = document.querySelector("#welcome");
 const gameScreen = document.querySelector("#game");
+let accountId = null;
+let storageKey = "digitle.daily.guest";
+let history = readHistory();
+let day = codeDate();
 let game = makePuzzle();
+
+function preferSynced(local, remote) {
+  if (outcome(local) === "solved") return outcome(remote) === "solved";
+  return outcome(remote) === "solved" || remote.length >= local.length;
+}
+
+window.addEventListener("digitle-synced", event => {
+  const { userId, day: syncedDay, guesses } = event.detail;
+  if (userId !== accountId || !Array.isArray(guesses) ||
+      !preferSynced(history[syncedDay] || [], guesses)) return;
+  history[syncedDay] = guesses;
+  saveHistory();
+  if (syncedDay === day) {
+    game.guesses = guesses;
+    render();
+  }
+});
 
 function scoreGuess(guess, answer) {
   let correct = 0;
@@ -22,14 +43,40 @@ function scoreGuess(guess, answer) {
 }
 
 function makePuzzle() {
-  let answer = String(1 + Math.floor(Math.random() * 9));
-  const available = Array.from("0123456789").filter(digit => digit !== answer);
-  while (answer.length < length) {
-    const index = Math.floor(Math.random() * available.length);
-    answer += available.splice(index, 1)[0];
-  }
-  return { answer, guesses: [], draft: "", message: "" };
+  return { answer: answerForDay(day), guesses: history[day] || [], draft: "", message: "" };
 }
+
+function refreshDay() {
+  const today = codeDate();
+  if (today === day) return;
+  day = today;
+  game = makePuzzle();
+  render();
+}
+
+window.addEventListener("digitle-account", event => {
+  const { userId, records } = event.detail;
+  accountId = userId;
+  storageKey = "digitle.daily." + (userId || "guest");
+  history = readHistory();
+  for (const record of records) {
+    if (preferSynced(history[record.play_day] || [], record.guesses)) {
+      history[record.play_day] = record.guesses;
+    }
+  }
+  saveHistory();
+  game = makePuzzle();
+  render();
+  if (userId) {
+    const remote = new Map(records.map(record => [record.play_day, record.guesses]));
+    for (const [savedDay, guesses] of Object.entries(history)) {
+      const stored = remote.get(savedDay) || [];
+      if (!preferSynced(guesses, stored)) {
+        window.dispatchEvent(new CustomEvent("digitle-progress", { detail: { userId, day: savedDay, guesses } }));
+      }
+    }
+  }
+});
 
 for (const key of [..."1234567890", "Backspace", "Enter"]) {
   const button = document.createElement("button");
@@ -71,11 +118,22 @@ function render() {
     row.insertCell().textContent = guess?.correct ?? "–";
     row.insertCell().textContent = guess?.inPlace ?? "–";
   }
-  const feedback = game.message || "Guess " + (game.guesses.length + 1) + " of " + attempts;
+  const result = outcome(game.guesses);
+  const totals = streaks(history, day);
+  const date = document.querySelector("#puzzle-date");
+  date.dateTime = day;
+  date.textContent = day;
+  document.querySelector("#daily-result").textContent = result === "solved" ? "Solved today" : result === "missed" ? "Unsolved today" : "Today’s puzzle";
+  document.querySelector("#streak").textContent = "Streak: " + totals.current;
+  document.querySelector("#best-streak").textContent = "Best: " + totals.best;
+  const fallback = result === "solved" ? "Solved in " + game.guesses.length + " of 10 guesses."
+    : result === "missed" ? "The code was " + game.answer + "." : "Guess " + (game.guesses.length + 1) + " of " + attempts;
+  const feedback = game.message || fallback;
   if (status.textContent !== feedback) status.textContent = feedback;
 }
 
 function play(key) {
+  refreshDay();
   if (finished()) return;
   game.message = "";
   if (key === "Backspace") {
@@ -91,6 +149,9 @@ function play(key) {
       const result = scoreGuess(game.draft, game.answer);
       game.guesses.push({ value: game.draft, ...result });
       game.draft = "";
+      history[day] = game.guesses;
+      saveHistory();
+      window.dispatchEvent(new CustomEvent("digitle-progress", { detail: { userId: accountId, day, guesses: [...game.guesses] } }));
       const count = game.guesses.length;
       if (result.inPlace === length) {
         game.message = "Code cracked in " + count + (count === 1 ? " guess!" : " guesses!");
@@ -114,17 +175,19 @@ document.querySelector("#dialog-instructions").append(helpContent);
 document.querySelector("#start").addEventListener("click", () => {
   welcome.hidden = true;
   gameScreen.hidden = false;
-  document.querySelector("#game-controls").hidden = false;
+  refreshDay();
   document.querySelector("#game-title").focus();
 });
 
-document.querySelector("#new").addEventListener("click", () => {
-  game = makePuzzle();
-  render();
+const accountDialog = document.querySelector("#account-dialog");
+document.querySelector("#account").addEventListener("click", () => accountDialog.showModal());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshDay();
 });
+setInterval(refreshDay, 30_000);
 document.querySelector("#help").addEventListener("click", () => rules.showModal());
 document.addEventListener("keydown", event => {
-  if (gameScreen.hidden || rules.open || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (gameScreen.hidden || rules.open || accountDialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === "Enter" && event.target instanceof HTMLButtonElement && event.target.matches(":focus-visible")) return;
   if (/^[0-9]$/.test(event.key) || event.key === "Backspace" || event.key === "Enter") {
     event.preventDefault();

@@ -104,3 +104,23 @@ dialog form { margin-top: 16px; }
 #start { width: 100%; margin-top: 16px; background: var(--accent); }
 #start:hover { background: #eea97e; }
 
+
+:root {
+  color-scheme: dark;
+  --paper: #141722;
+  --ink: #f7f3ee;
+  --muted: #c0bbce;
+  --line: #59566a;
+  --key: #292c3c;
+  --accent: #f4bb98;
+}
+button:hover, .bar button:hover { background: #373b50; }
+button:focus-visible, a:focus-visible { outline-color: var(--accent); }
+.current .tile { border-color: var(--accent); }
+#start, .keyboard .submit { color: #2d211b; }
+.stats { display: flex; justify-content: space-between; gap: 4px; font-size: 13px; padding: 9px 0; border-block: 1px solid var(--line); margin-bottom: 8px; }
+.stats span:first-child { color: var(--accent); }
+#account-form label { display: grid; gap: 4px; margin: 8px 0; text-align: left; }
+#account-form input { width: 100%; min-height: 44px; padding: 8px; font: inherit; background: var(--key); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.account-actions { display: flex; gap: 8px; }
+#google { display: block; width: 100%; margin-top: 12px; }
